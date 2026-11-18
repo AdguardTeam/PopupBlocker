@@ -34,6 +34,9 @@ entered in `prepare-release.yml` determines which channel receives the build:
 - **Stable tags** (e.g. `v2.5.116`) — deploy only to the release channel
   and create a full GitHub Release.
 
+A manual run of Prepare release shows the requested tag in the Actions run
+list (e.g. `Prepare release v2.5.116-beta.1`).
+
 | Job                  | Beta tag                 | Stable tag                  |
 | -------------------- | ------------------------ | --------------------------- |
 | `deploy-static`      | `adguard-popup-beta`     | `adguard-popup-release`     |
