@@ -33,7 +33,7 @@ that lets users manage allowlisted and silenced domains.
 ## Technical Context
 
 - **Language**: TypeScript (ES2015 target), compiled with Rollup
-- **Package Manager**: pnpm 10.x (>=10.33.4 <11), Node.js >= 22
+- **Package Manager**: pnpm 10.x (>=10.33.4 <11), Node.js >= 22.23.5
 - **Primary Dependencies**: Preact (UI), `@adguard/translate`
   (i18n), tslib
 - **Storage**: Greasemonkey userscript API (`GM_getValue` /

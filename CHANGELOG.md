@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Minimum supported Node.js version is now 22.23.5 (was 22), which fixes
+  CVE-2026-111497. This is a breaking change for package consumers.
+
 ### Deprecated
 
 ### Removed

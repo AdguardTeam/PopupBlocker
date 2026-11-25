@@ -27,13 +27,13 @@
 
 | Tool    | Version              | Notes                             |
 | ------- | -------------------- | --------------------------------- |
-| Node.js | >= 22.x              | LTS recommended                   |
+| Node.js | >= 22.23.5           | LTS recommended                   |
 | pnpm    | 10.x (>=10.33.4 <11) | `npm install -g pnpm@10.33.4`     |
 
 Verify your setup:
 
 ```bash
-node --version   # v22.x or higher
+node --version   # v22.23.5 or higher
 pnpm --version   # 10.x
 ```
 
@@ -275,7 +275,7 @@ and `assets/`) appear in `./artifacts/`.
 
 ## Troubleshooting
 
-- **`ts-node` errors on build** — ensure you are using Node.js 22.x or higher.
+- **`ts-node` errors on build** — ensure you are using Node.js 22.23.5 or higher.
   Older versions may lack required ES module support.
 
 - **Tests page is blank** — run `pnpm tests`, make sure

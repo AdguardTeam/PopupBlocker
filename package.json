@@ -2,7 +2,7 @@
   "name": "popup-blocker",
   "description": "Block popups preemptively by wrapping browser APIs for additional check",
   "engines": {
-    "node": ">=22",
+    "node": ">=22.23.5",
     "pnpm": ">=10.33.4 <11"
   },
   "scripts": {
