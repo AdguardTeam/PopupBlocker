@@ -54,7 +54,10 @@ runs in the public mirror; see [Options Page Deployment](#options-page-deploymen
 
 GitHub Releases are created **only** on the public mirror
 (`AdguardTeam/PopupBlocker`) by the `mirror-and-release` job, which also
-mirrors the repo (including the tag) before creating the release.
+mirrors the repo (including the tag) before creating the release. A release
+attaches only the source files, `popupblocker.user.js` and
+`popupblocker.meta.js`; the `assets/` folder is published to the static host
+and is not a release asset.
 
 CI/CD pipeline details live in `.github/workflows/`; this document only
 records the production deployment configuration and runtime dependencies.
@@ -88,7 +91,9 @@ Each production deployment publishes these required artifacts:
 
 The build outputs these artifacts as individual files (not an archive). The
 `deploy-to-static.yml` workflow uploads each file by its exact name, and the
-Deployer publishes them to the module's static-host path.
+Deployer publishes them to the module's static-host path. The GitHub Release
+receives only `popupblocker.user.js` and `popupblocker.meta.js` from a separate
+`release-source` artifact, so icons and fonts stay out of the release.
 
 The release version is parsed from `CHANGELOG.md` by `tag-from-changelog.yml`
 and injected into `package.json` at build time. The `increment` script has been

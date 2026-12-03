@@ -67,6 +67,18 @@ jobs:
             artifacts/popupblocker.meta.js
             artifacts/assets
 
+      # A GitHub Release must carry only the userscript source: the `.user.js`
+      # and its `.meta.js` update metadata. The full `userscript` artifact stays
+      # for `deploy-static`, because the Deployer publishes the referenced
+      # assets (icons, fonts) next to the userscript.
+      - name: Upload release source artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-source
+          path: |
+            artifacts/popupblocker.user.js
+            artifacts/popupblocker.meta.js
+
   deploy-static:
     # Deploys to the beta channel for beta tags (with `-beta` suffix)
     # or to the release channel for stable tags. The `userscript` artifact
@@ -87,8 +99,10 @@ jobs:
       id-token: write
 
   mirror-and-release:
-    # Mirrors the repo (including the tag) to the public mirror and
-    # creates a matching GitHub Release on AdguardTeam/PopupBlocker.
+    # Mirrors the repo (including the tag) to the public mirror and creates a
+    # matching GitHub Release on AdguardTeam/PopupBlocker. The release attaches
+    # only the source files from `release-source`; assets stay on the static
+    # host and out of the GitHub Release.
     needs: [tag, build]
     uses: AdGuardSoftwareLimited/actions/.github/workflows/mirror-and-release.yml@master
     with:
@@ -96,7 +110,7 @@ jobs:
       target_repo: AdguardTeam/PopupBlocker
       tag: ${{ needs.tag.outputs.tag }}
       changelog: ${{ needs.tag.outputs.changelog }}
-      artifact_name: userscript
+      artifact_name: release-source
       prerelease: ${{ contains(needs.tag.outputs.tag, '-beta') }}
     secrets: inherit
     # `actions: write` — disable workflows in the public mirror
