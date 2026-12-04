@@ -98,6 +98,23 @@ jobs:
       contents: read
       id-token: write
 
+  gh-release:
+    # Creates the GitHub Release in this private repository (the release of
+    # record) with the same tag, changelog, and source files as the public
+    # mirror release. It waits for the deploy, so the release of record never
+    # appears for a version that did not ship. Forward-only.
+    needs: [tag, build, deploy-static]
+    uses: AdGuardSoftwareLimited/actions/.github/workflows/create-gh-release.yml@master
+    with:
+      team: extensions
+      tag_name: ${{ needs.tag.outputs.tag }}
+      body: ${{ needs.tag.outputs.changelog }}
+      artifact_name: release-source
+      prerelease: ${{ contains(needs.tag.outputs.tag, '-beta') }}
+    # `contents: write` — create the release (and download the run artifact)
+    permissions:
+      contents: write
+
   mirror-and-release:
     # Mirrors the repo (including the tag) to the public mirror and creates a
     # matching GitHub Release on AdguardTeam/PopupBlocker. The release attaches
@@ -123,7 +140,7 @@ jobs:
 
   notify:
     name: Notify
-    needs: [tag, build, deploy-static, mirror-and-release]
+    needs: [tag, build, deploy-static, gh-release, mirror-and-release]
     if: ${{ always() && needs.tag.result == 'success' }}
     runs-on: team-extensions
     steps:
@@ -132,11 +149,12 @@ jobs:
         run: |
           run_url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           if [ "${{ needs.deploy-static.result }}" = "success" ] && \
+             [ "${{ needs.gh-release.result }}" = "success" ] && \
              [ "${{ needs.mirror-and-release.result }}" = "success" ]; then
-            echo "text=:white_check_mark: *ext-popup-blocker* *${{ needs.tag.outputs.tag }}* deployed to userscripts.adtidy.org + GitHub Release — <${{ needs.mirror-and-release.outputs.release-url }}|release> | <${run_url}|run>" >> "$GITHUB_OUTPUT"
+            echo "text=:white_check_mark: *ext-popup-blocker* *${{ needs.tag.outputs.tag }}* deployed to userscripts.adtidy.org + GitHub Releases — <${{ needs.gh-release.outputs.release-url }}|private release> | <${{ needs.mirror-and-release.outputs.release-url }}|public release> | <${run_url}|run>" >> "$GITHUB_OUTPUT"
             echo "color=good" >> "$GITHUB_OUTPUT"
           else
-            echo "text=:cross-mark: *ext-popup-blocker* *${{ needs.tag.outputs.tag }}* deploy failed (build: ${{ needs.build.result }}, deploy: ${{ needs.deploy-static.result }}, release: ${{ needs.mirror-and-release.result }}) — <${run_url}|run>" >> "$GITHUB_OUTPUT"
+            echo "text=:cross-mark: *ext-popup-blocker* *${{ needs.tag.outputs.tag }}* deploy failed (build: ${{ needs.build.result }}, deploy: ${{ needs.deploy-static.result }}, private release: ${{ needs.gh-release.result }}, release: ${{ needs.mirror-and-release.result }}) — <${run_url}|run>" >> "$GITHUB_OUTPUT"
             echo "color=danger" >> "$GITHUB_OUTPUT"
           fi
       - name: Send Slack notification

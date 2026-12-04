@@ -37,10 +37,11 @@ entered in `prepare-release.yml` determines which channel receives the build:
 A manual run of Prepare release shows the requested tag in the Actions run
 list (e.g. `Prepare release v2.5.116-beta.1`).
 
-| Job                  | Beta tag                 | Stable tag                  |
-| -------------------- | ------------------------ | --------------------------- |
-| `deploy-static`      | `adguard-popup-beta`     | `adguard-popup-release`     |
-| `mirror-and-release` | prerelease = `true`      | prerelease = `false`        |
+| Job                  | Beta tag                                        | Stable tag                                       |
+| -------------------- | ----------------------------------------------- | ------------------------------------------------ |
+| `deploy-static`      | `adguard-popup-beta`                            | `adguard-popup-release`                          |
+| `gh-release`         | prerelease = `true`, release in this repository | prerelease = `false`, release in this repository |
+| `mirror-and-release` | prerelease = `true`                             | prerelease = `false`                             |
 
 The `deploy-static` job uploads the userscript artifacts to
 `userscripts.adtidy.org` via the `deploy-to-static.yml` reusable workflow; the
@@ -52,12 +53,20 @@ path.
 The options page is deployed by a separate workflow, `deploy-pages.yml`, which
 runs in the public mirror; see [Options Page Deployment](#options-page-deployment).
 
-GitHub Releases are created **only** on the public mirror
-(`AdguardTeam/PopupBlocker`) by the `mirror-and-release` job, which also
-mirrors the repo (including the tag) before creating the release. A release
-attaches only the source files, `popupblocker.user.js` and
+Two GitHub Releases are created for every published version:
+
+- **Private (this repository)** — the release of record, created by the
+  `gh-release` job after `deploy-static` succeeded. It is published (not a
+  draft) and is not gated by an environment.
+- **Public mirror** (`AdguardTeam/PopupBlocker`) — created by the
+  `mirror-and-release` job, which also mirrors the repo (including the tag)
+  before creating the release.
+
+Both releases attach only the source files, `popupblocker.user.js` and
 `popupblocker.meta.js`; the `assets/` folder is published to the static host
-and is not a release asset.
+and is not a release asset. Releases are forward-only: the private release
+appeared with the first release after the change; older versions are not
+backfilled.
 
 CI/CD pipeline details live in `.github/workflows/`; this document only
 records the production deployment configuration and runtime dependencies.
@@ -91,9 +100,10 @@ Each production deployment publishes these required artifacts:
 
 The build outputs these artifacts as individual files (not an archive). The
 `deploy-to-static.yml` workflow uploads each file by its exact name, and the
-Deployer publishes them to the module's static-host path. The GitHub Release
-receives only `popupblocker.user.js` and `popupblocker.meta.js` from a separate
-`release-source` artifact, so icons and fonts stay out of the release.
+Deployer publishes them to the module's static-host path. Both GitHub Releases
+(the private one and the public mirror) receive only `popupblocker.user.js`
+and `popupblocker.meta.js` from a separate `release-source` artifact, so icons
+and fonts stay out of the release.
 
 The release version is parsed from `CHANGELOG.md` by `tag-from-changelog.yml`
 and injected into `package.json` at build time. The `increment` script has been
@@ -182,6 +192,8 @@ server processes in this repository.
 - **Userscript update mechanism**: Userscript hosts read `@downloadURL` and
   `@updateURL` from generated metadata. These values are rendered at build
   time.
+- **Private release**: this repository receives a GitHub Release on every
+  published tag (via `gh-release`) after the static deploy succeeds.
 - **Public mirror**: `AdguardTeam/PopupBlocker` receives a code mirror on
   every push to `master` (via `mirror.yml`) and a GitHub Release on every
   published tag (via `mirror-and-release`).
