@@ -143,6 +143,8 @@ jobs:
     needs: [tag, build, deploy-static, gh-release, mirror-and-release]
     if: ${{ always() && needs.tag.result == 'success' }}
     runs-on: team-extensions
+    permissions:
+      id-token: write
     steps:
       - name: Build message
         id: msg
