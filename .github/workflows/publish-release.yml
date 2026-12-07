@@ -112,8 +112,10 @@ jobs:
       artifact_name: release-source
       prerelease: ${{ contains(needs.tag.outputs.tag, '-beta') }}
     # `contents: write` — create the release (and download the run artifact)
+    # `id-token: write` — create-gh-release.yml declares it for the Octopass OIDC token
     permissions:
       contents: write
+      id-token: write
 
   mirror-and-release:
     # Mirrors the repo (including the tag) to the public mirror and creates a
