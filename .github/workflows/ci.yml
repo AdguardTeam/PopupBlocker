@@ -8,7 +8,7 @@ on:
 
 jobs:
   test:
-    name: Lint, test, build
+    name: all-tests-passed
     runs-on: team-extensions
     steps:
       - name: Checkout
