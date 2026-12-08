@@ -1,0 +1,21 @@
+name: Cleanup merged branch
+
+description: >-
+  Deletes the head branch of a merged pull request unless it is on the
+  keep-list. Replaces the all-or-nothing `delete_branch_on_merge` setting,
+  which stays disabled to keep release branches.
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: read
+
+jobs:
+  cleanup:
+    permissions:
+      contents: write
+    # Tracks @master by project convention: the reusable workflow is versioned
+    # in ext-shared-actions and reviewed there.
+    uses: AdGuardSoftwareLimited/ext-shared-actions/.github/workflows/delete-merged-branch.yml@master
