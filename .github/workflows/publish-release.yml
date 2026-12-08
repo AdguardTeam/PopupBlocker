@@ -1,12 +1,5 @@
 name: Publish release
 
-description: >-
-  Tags the release commit, builds, tests, deploys the compiled userscript
-  archive to userscripts.adtidy.org and to a GitHub Release, mirrors the
-  release to the public repo (AdguardTeam/PopupBlocker), then notifies Slack.
-  Beta tags (e.g. v1.0.0-beta.1) deploy only to the beta channel.
-  Stable tags (e.g. v1.0.0) deploy only to the release channel.
-
 on:
   pull_request:
     types: [closed]

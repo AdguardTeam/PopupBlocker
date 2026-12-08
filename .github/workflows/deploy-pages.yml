@@ -1,11 +1,5 @@
 name: Deploy options page to GitHub Pages
 
-description: >-
-  Builds the options page for the beta and release channels and deploys the
-  whole site to GitHub Pages of the public mirror (AdguardTeam/PopupBlocker).
-  Triggered by release tags pushed by mirror-and-release; also supports manual
-  dispatch. Runs only in the public mirror, which owns the Pages site.
-
 on:
   push:
     tags:

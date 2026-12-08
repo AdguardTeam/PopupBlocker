@@ -1,7 +1,5 @@
 name: Mirror
 
-description: Mirrors code to the public repo on every push to master.
-
 on:
   push:
     branches:

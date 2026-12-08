@@ -1,7 +1,5 @@
 name: CI
 
-description: Lints, tests, and builds on pull requests and pushes to master.
-
 on:
   pull_request:
   push:

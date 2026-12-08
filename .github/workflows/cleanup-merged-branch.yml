@@ -1,9 +1,12 @@
 name: Cleanup merged branch
 
-description: >-
-  Deletes the head branch of a merged pull request unless it is on the
-  keep-list. Replaces the all-or-nothing `delete_branch_on_merge` setting,
-  which stays disabled to keep release branches.
+# Deletes the head branch of a merged PR unless it is on the keep-list.
+# Replaces the all-or-nothing `delete_branch_on_merge` setting, which stays
+# disabled to keep release branches.
+#
+# Workflow files carry no top-level `description:` key: GitHub ignores
+# unknown top-level keys, so it documents nothing and only trips
+# schema-aware linters.
 
 on:
   pull_request:
