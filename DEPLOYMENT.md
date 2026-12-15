@@ -60,8 +60,14 @@ annotations plus a `### Release contents` job summary. The summary lists
 `CHANGELOG.md` at the tag, which the `tag` job already created. The step fails
 closed: a failure stops `build`, so the `deploy-static` approval is never
 requested. An empty changelog section adds a non-failing `No release notes`
-warning and drops only the `Release notes` annotation. `@master` is the project
-convention for `ext-shared-actions` references.
+warning and drops only the `Release notes` annotation. The action also appends
+reviewer-facing `Channel`, `Approval`, `Not gated`, and `Coverage` rows
+supplied verbatim from `extra-summary-rows` in the workflow; they carry trusted
+workflow configuration only, never release notes. `mirror-and-release` runs
+without that approval, in parallel with the pending gate, so the public mirror
+release and the options-page deploy triggered by its tag push happen before the
+static deploy is approved. `@master` is the project convention for
+`ext-shared-actions` references.
 
 The options page is deployed by a separate workflow, `deploy-pages.yml`, which
 runs in the public mirror; see [Options Page Deployment](#options-page-deployment).
