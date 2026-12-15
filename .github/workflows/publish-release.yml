@@ -28,7 +28,7 @@ jobs:
     needs: tag
     runs-on: team-extensions
     # `contents: read` — checkout only; Show release contents writes the job
-    # summary and annotations and needs no token width.
+    # summary and annotations and needs no token permissions.
     permissions:
       contents: read
     steps:
@@ -75,7 +75,7 @@ jobs:
             | Channel | `${{ contains(needs.tag.outputs.tag, '-beta') && 'beta' || 'release' }}` |
             | Approval | `beta-static` / `production-static` environment (the `deploy-static` job) |
             | Not gated | `tag` (git tag push), `build`, and `mirror-and-release` (public mirror release and the options-page deploy its tag push triggers) run without the approval; `deploy-static` and `gh-release` wait for it; `notify` runs last |
-            | Coverage | `userscript` artifact (userscript and `assets/`) deployed to `userscripts.adtidy.org`; `release-source` (`popupblocker.user.js`, `popupblocker.meta.js`) attached to the private and public GitHub Releases; the options page is deployed separately by `deploy-pages.yml` in the public mirror on the tag push |
+            | Coverage | `userscript` artifact (`popupblocker.user.js`, `popupblocker.meta.js`, and `assets/`) deployed to `userscripts.adtidy.org`; `release-source` (`popupblocker.user.js`, `popupblocker.meta.js`) attached to the private and public GitHub Releases; the options page is deployed separately by `deploy-pages.yml` in the public mirror on the tag push |
 
       # The build outputs the deployable userscript files directly (no archive):
       # popupblocker.user.js, popupblocker.meta.js, and assets/. They are
