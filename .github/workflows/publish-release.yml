@@ -47,6 +47,32 @@ jobs:
           --target ${{ contains(needs.tag.outputs.tag, '-beta') && 'build-beta-output' || 'build-output' }}
           --output ./artifacts .
 
+      # The deploy-static job pauses on the beta-static / production-static
+      # environment review; show the reviewer what the release contains before
+      # that gate is requested. The tag job already created the tag, so it is
+      # the changelog ref. The action maps every input to env:; the extra
+      # summary rows are raw trusted configuration only, never release notes.
+      # A failing step stops the build job, so no approval is requested.
+      # @master is the project convention for ext-shared-actions references.
+      - name: Show release contents
+        uses: AdGuardSoftwareLimited/ext-shared-actions/.github/actions/show-release-contents@master
+        with:
+          version: ${{ needs.tag.outputs.version }}
+          tag: ${{ needs.tag.outputs.tag }}
+          notes: ${{ needs.tag.outputs.changelog }}
+          files: |
+            artifacts/popupblocker.user.js
+            artifacts/popupblocker.meta.js
+            artifacts/assets
+          changelog-path: CHANGELOG.md
+          changelog-ref: ${{ needs.tag.outputs.tag }}
+          product: Popup Blocker by AdGuard
+          extra-summary-rows: |
+            | Channel | `${{ contains(needs.tag.outputs.tag, '-beta') && 'beta' || 'release' }}` |
+            | Approval | `beta-static` / `production-static` environment (the `deploy-static` job) |
+            | Not gated | `tag` (git tag push) and `build` run before the approval; `gh-release` (private release) and `mirror-and-release` (public mirror) run after the approved deploy; `notify` runs last |
+            | Coverage | `userscript` artifact (userscript and `assets/`) deployed to `userscripts.adtidy.org`; `release-source` (`popupblocker.user.js`, `popupblocker.meta.js`) attached to the private and public GitHub Releases; the options page is deployed separately by `deploy-pages.yml` in the public mirror on the tag push |
+
       # The build outputs the deployable userscript files directly (no archive):
       # popupblocker.user.js, popupblocker.meta.js, and assets/. They are
       # uploaded as individual files so the Deployer publishes each by its

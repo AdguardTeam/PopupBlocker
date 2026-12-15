@@ -50,6 +50,19 @@ Deployer module and environment are selected dynamically from the tag
 publishes each artifact file by its exact name to the module's static-host
 path.
 
+The `build` job prints the release contents before the artifact uploads and
+before the `deploy-static` environment approval: the shared
+`AdGuardSoftwareLimited/ext-shared-actions/.github/actions/show-release-contents@master`
+action emits the `Release contents`, `Release notes`, and `Changelog`
+annotations plus a `### Release contents` job summary. The summary lists
+`artifacts/popupblocker.user.js`, `artifacts/popupblocker.meta.js`, and the
+`artifacts/assets/` files, the parsed changelog excerpt, and the link to
+`CHANGELOG.md` at the tag, which the `tag` job already created. The step fails
+closed: a failure stops `build`, so the `deploy-static` approval is never
+requested. An empty changelog section adds a non-failing `No release notes`
+warning and drops only the `Release notes` annotation. `@master` is the project
+convention for `ext-shared-actions` references.
+
 The options page is deployed by a separate workflow, `deploy-pages.yml`, which
 runs in the public mirror; see [Options Page Deployment](#options-page-deployment).
 
@@ -178,6 +191,10 @@ The userscript runs entirely in the browser page context.
 - **CI runner**: `team-extensions` (self-hosted GitHub Actions runner).
 - **Build container**: Docker build stages use `adguard/node-ssh:22.23--0` and
   emit artifacts from `build-output` / `build-beta-output` stages.
+- **Shared release-preview action**: `show-release-contents` from
+  `AdGuardSoftwareLimited/ext-shared-actions` (tracks `master`), called by
+  `publish-release.yml` before the artifact uploads and the `deploy-static`
+  approval.
 - **Package manager**: pnpm.
 
 There are no production databases, caches, queues, object storage clients, or
