@@ -198,8 +198,9 @@ The userscript runs entirely in the browser page context.
   `${DEPLOYER_BASE_URL}/adguard-popup-release` (org variable
   `DEPLOYER_BASE_URL`). No secrets are required for static deploys.
 - **CI runner**: `team-extensions` (self-hosted GitHub Actions runner).
-- **Build container**: Docker build stages use `adguard/node-ssh:22.23--0` and
-  emit artifacts from `build-output` / `build-beta-output` stages.
+- **Build container**: Docker build stages use `adguard/node-ssh:22.23--1`
+  (Node.js 22.23.5, pnpm 12.26.0) and emit artifacts from `build-output` /
+  `build-beta-output` stages.
 - **Shared release-preview action**: `show-release-contents` from
   `AdGuardSoftwareLimited/ext-shared-actions` (tracks `master`), called by
   `publish-release.yml` before the artifact uploads and the `deploy-static`

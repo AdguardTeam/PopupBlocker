@@ -23,7 +23,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  PNPM_VERSION: 10.33.4
+  PNPM_VERSION: 12.26.0
 
 jobs:
   deploy:
@@ -61,7 +61,7 @@ jobs:
       # Setup pnpm before setup-node: `cache: pnpm` needs pnpm on PATH to
       # resolve the store path.
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           version: ${{ env.PNPM_VERSION }}
           run_install: false

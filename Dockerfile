@@ -1,6 +1,6 @@
-FROM adguard/node-ssh:22.23--0 AS base
+FROM adguard/node-ssh:22.23--1 AS base
 WORKDIR /workdir
-ENV npm_config_store_dir=/pnpm-store
+ENV pnpm_config_store_dir=/pnpm-store
 
 FROM base AS deps
 RUN --mount=type=cache,target=/pnpm-store,id=popup-blocker-pnpm \

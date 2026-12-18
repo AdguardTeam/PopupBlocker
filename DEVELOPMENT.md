@@ -25,16 +25,16 @@
 
 ## Prerequisites
 
-| Tool    | Version              | Notes                             |
-| ------- | -------------------- | --------------------------------- |
-| Node.js | >= 22.23.5           | LTS recommended                   |
-| pnpm    | 10.x (>=10.33.4 <11) | `npm install -g pnpm@10.33.4`     |
+| Tool    | Version              | Notes                         |
+| ------- | -------------------- | ----------------------------- |
+| Node.js | >= 22.23.5           | LTS recommended               |
+| pnpm    | 12.x (>=12.26.0 <13) | `npm install -g pnpm@12.26.0` |
 
 Verify your setup:
 
 ```bash
 node --version   # v22.23.5 or higher
-pnpm --version   # 10.x
+pnpm --version   # 12.x
 ```
 
 ## Getting Started

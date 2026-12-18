@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Minimum supported Node.js version is now 22.23.5 (was 22), which fixes
   CVE-2026-111497. This is a breaking change for package consumers.
+- Minimum supported pnpm version is now 12.26.0 (was >=10.33.4 <11),
+  which fixes CVE-2026-55698. This is a breaking change for package
+  consumers.
 
 ### Deprecated
 
