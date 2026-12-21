@@ -211,14 +211,11 @@ export class AlertController implements AlertControllerInterface {
         const selectedValue = item.getAttribute('data-value');
         switch (selectedValue) {
             case '1':
-            case '2': {
-                const list = selectedValue === '1' ? OptionName.Allowed : OptionName.Silenced;
-                if (this.settingsDao.setListItem(list, this.renderedAlertData.origDomain)) {
-                    this.notifyAboutSavedSettings();
-                }
-                this.onOptionChangeOperationCompletion();
+                this.saveListItem(OptionName.Allowed);
                 break;
-            }
+            case '2':
+                this.saveListItem(OptionName.Silenced);
+                break;
             case '3':
                 this.$openOptionsPage();
                 this.onOptionChangeOperationCompletion();
@@ -234,6 +231,13 @@ export class AlertController implements AlertControllerInterface {
 
     onUserInteraction() {
         this.scheduleTransition();
+    }
+
+    private saveListItem(list: OptionName): void {
+        if (this.settingsDao.setListItem(list, this.renderedAlertData.origDomain)) {
+            this.notifyAboutSavedSettings();
+        }
+        this.onOptionChangeOperationCompletion();
     }
 
     private onOptionChangeOperationCompletion() {

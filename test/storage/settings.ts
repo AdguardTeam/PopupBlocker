@@ -84,6 +84,10 @@ describe('Popup Blocker storage', () => {
             expect(requests).to.equal(0);
             expect(settingsDao.setListItem(OptionName.Allowed, 'my_site.example.org')).to.equal(true);
             expect(requests).to.equal(1);
+            expect(settingsDao.setListItem(OptionName.Silenced, 'other.org')).to.equal(true);
+            expect(settingsDao.setListItem(OptionName.Silenced, 'other.org')).to.equal(false);
+            expect(requests).to.equal(2);
+            expect(GM_getValue('silenced')).to.equal('other.org');
             expect(GM_getValue('allowed')).to.equal('example.org,my_site.example.org');
         } finally {
             XMLHttpRequest.prototype.send = send;
