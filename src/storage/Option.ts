@@ -7,8 +7,12 @@ export type OptionList = OptionItem[];
 
 export interface OptionInterface {
     getList(): OptionList
-    /** Saves a new hostname and returns false for invalid or duplicate entries. */
+
+    /**
+     * Saves a new hostname and returns false for invalid or duplicate entries.
+     */
     addItem(hostname: string): boolean
+
     removeItem(hostname: string): void
     isMember(hostname: string): boolean
 }

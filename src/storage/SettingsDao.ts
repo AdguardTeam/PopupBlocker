@@ -3,10 +3,14 @@ import { createOptions } from './Option';
 import { OptionName, StorageKey } from './storage-key';
 
 export interface ISettingsDao {
-    /** Returns true only when a new hostname was saved. */
+    /**
+     * Returns true only when a new hostname was saved.
+     */
     setListItem(listName: OptionName, domain: string): boolean
 
-    /** Reuses a valid stored ID or generates and saves one if missing or malformed. */
+    /**
+     * Reuses a valid stored ID or generates and saves one if missing or malformed.
+     */
     getInstanceID(): string
 
     isMemberOf(listName: OptionName, value: string): boolean
