@@ -183,10 +183,9 @@ See the [Contribution Instructions](./AGENTS.md#contribution-instructions) in
     cd build && npx serve .
     ```
 
-3. `isOptionsPage` in `src/init/utils.ts` already whitelists
-   `localhost:` and `http://127.0.0.1` addresses ending in
-   `/options.html`, so no source change is needed for those. For any
-   other address, add it there.
+3. Use a development userscript build. It allows HTTP and HTTPS on
+   `localhost` and `127.0.0.1` for paths ending in `/options.html`.
+   Release builds expose settings only at the official options URLs.
 
 4. Ensure the userscript (e.g., installed in AdGuard) also
    references the same local address.

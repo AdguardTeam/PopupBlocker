@@ -1,9 +1,3 @@
-/**
- * Wrapper will connect main with userscript's api through the bridge key
- * at build time
- *
- * @param externalWindow global context
- * @param externalBridgeKey prop under which to hide script api
- */
+// Arguments supplied by the page script wrapper at build time.
 declare const externalWindow: Window;
-declare const externalBridgeKey: string;
+declare const externalApi: import('../storage/UserscriptApiFacade').UserscriptApiFacadeInterface;

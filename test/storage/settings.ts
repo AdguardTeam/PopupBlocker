@@ -1,36 +1,62 @@
 import '../mocks/gm-api';
-import {
-    Option,
-    OptionName,
-    optionsApi,
-} from '../../src/storage/Option';
-import { settingsDao } from '../../src/storage/SettingsDao';
-import { UserscriptApiFacade } from '../../src/storage/UserscriptApiFacade';
+import { createOption } from '../../src/storage/Option';
+import { OptionName, StorageKey } from '../../src/storage/storage-key';
+import { SettingsDao } from '../../src/storage/SettingsDao';
+import { createUserscriptApiFacade } from '../../src/storage/UserscriptApiFacade';
+import { isValidHost } from '../../src/shared/host';
+import { isValidDomain } from '../../src/pages/options/utils/helpers';
+import { isInstanceId } from '../../src/shared/random';
 
 const { expect } = chai;
 
 describe('Popup Blocker storage', () => {
+    const hosts = [
+        'example.org', 'xn--bcher-kva.de', 'localhost', '127.0.0.1', '[::1]', '[2001:db8::1]',
+        'sub_domain.example.com', 'my_app', 'example.org.', '-bad.com', 'a..b', `${'a'.repeat(64)}.org`,
+    ];
+    const invalidHosts = [
+        '', 'bad host', 'https://a.org', 'a.org:', 'a.org:65535', 'a.org:65536', '300.0.0.1',
+        '[:::]', '[::1]:80', 'EXAMPLE.ORG', 'a.org/path', 'a.org?query', 'a.org#hash', 'user@host',
+    ];
+
     afterEach(() => {
         window.GM_clearStorage();
-        optionsApi.allowed.updateList();
-        optionsApi.silenced.updateList();
+    });
+
+    it('accepts canonical browser hostnames without a port or list separator', () => {
+        hosts.forEach((host) => expect(isValidHost(host), host).to.equal(true));
+        [...invalidHosts, 'a,b', null, 42].forEach((host) => expect(isValidHost(host), String(host)).to.equal(false));
+    });
+
+    it('requires a domain suffix for manual entries', () => {
+        ['example.org', 'my_site.example.org', 'example.org.'].forEach((domain) => {
+            expect(isValidDomain(domain), domain).to.equal(true);
+        });
+        [...invalidHosts, 'localhost', '127.0.0.1', '[::1]', 'a.b'].forEach((domain) => {
+            expect(isValidDomain(domain), domain).to.equal(false);
+        });
+    });
+
+    it('recognizes Base64 and decimal instance IDs at their length limits', () => {
+        ['+/'.repeat(16), '01', '1'.repeat(19)].forEach((id) => expect(isInstanceId(id)).to.equal(true));
+        ['0', '1'.repeat(20), 'A'.repeat(31), 'B'.repeat(33), '!'.repeat(32), null, 12].forEach((id) => {
+            expect(isInstanceId(id)).to.equal(false);
+        });
     });
 
     [OptionName.Allowed, OptionName.Silenced].forEach((key) => {
         it(`keeps valid ${key} entries when loading a mixed list`, () => {
-            const hosts = ['example.org', 'xn--bcher-kva.de', 'localhost', 'example.org:8080', '127.0.0.1', '[::1]'];
-            const invalid = ['', 'a..b', 'bad host', '-bad.com', 'https://a.org', 'a.org:65536', '300.0.0.1', '[:::]'];
-            GM_setValue(key, [...hosts, ...invalid].join(','));
+            GM_setValue(key, [...hosts, ...invalidHosts].join(','));
 
-            const option = new Option(key);
+            const option = createOption(key);
             expect(option.getList()).to.deep.equal(hosts);
             option.removeItem('localhost');
-            expect(new Option(key).getList()).to.deep.equal(hosts.filter((host) => host !== 'localhost'));
+            expect(createOption(key).getList()).to.deep.equal(hosts.filter((host) => host !== 'localhost'));
         });
 
         it(`treats non-string ${key} values as an empty list`, () => {
             GM_setValue(key, ['example.org']);
-            const option = new Option(key);
+            const option = createOption(key);
             expect(option.getList()).to.deep.equal([]);
             option.addItem('example.org');
             expect(GM_getValue(key)).to.equal('example.org');
@@ -38,7 +64,7 @@ describe('Popup Blocker storage', () => {
     });
 
     it('does not persist invalid entries from the options page', () => {
-        const option = new Option(OptionName.Allowed);
+        const option = createOption(OptionName.Allowed);
         option.addItem('first.org,second.org');
         option.addItem('example.org/path');
         option.getList().push('invalid host');
@@ -46,23 +72,41 @@ describe('Popup Blocker storage', () => {
         expect(GM_getValue('allowed')).to.equal('valid.org');
     });
 
-    it('checks both the current site and the popup destination against the saved allowlist', () => {
+    it('skips cache flushes and reports no save for invalid or duplicate hosts', () => {
+        GM_setValue('allowed', 'example.org');
+        const settingsDao = new SettingsDao();
+        let requests = 0;
+        const { send } = XMLHttpRequest.prototype;
+        XMLHttpRequest.prototype.send = () => { requests += 1; };
+        try {
+            expect(settingsDao.setListItem(OptionName.Allowed, 'invalid host')).to.equal(false);
+            expect(settingsDao.setListItem(OptionName.Allowed, 'example.org')).to.equal(false);
+            expect(requests).to.equal(0);
+            expect(settingsDao.setListItem(OptionName.Allowed, 'my_site.example.org')).to.equal(true);
+            expect(requests).to.equal(1);
+            expect(GM_getValue('allowed')).to.equal('example.org,my_site.example.org');
+        } finally {
+            XMLHttpRequest.prototype.send = send;
+        }
+    });
+
+    it('checks the current site and destination against valid allowlist and silence entries', () => {
         GM_setValue('allowed', 'source.org,invalid host,destination.org');
         GM_setValue('silenced', 'source.org');
-        optionsApi.allowed.updateList();
-        optionsApi.silenced.updateList();
-        const facade = new UserscriptApiFacade(settingsDao, null);
-        facade.domain = 'source.org';
-        expect(facade.originIsAllowed()).to.equal(true);
-        expect(facade.originIsSilenced()).to.equal(true);
-        facade.domain = 'other.org';
-        expect(facade.originIsAllowed()).to.equal(false);
-        expect(facade.originIsSilenced()).to.equal(false);
-        expect(facade.originIsAllowed('destination.org')).to.equal(true);
+        const settingsDao = new SettingsDao();
+        const source = createUserscriptApiFacade(settingsDao, null, 'source.org');
+        expect(source.originIsAllowed()).to.equal(true);
+        expect(source.originIsSilenced()).to.equal(true);
+        const other = createUserscriptApiFacade(settingsDao, null, 'other.org');
+        expect(other.originIsAllowed()).to.equal(false);
+        expect(other.originIsSilenced()).to.equal(false);
+        expect(other.originIsAllowed('destination.org')).to.equal(true);
+        expect(other.originIsAllowed('invalid host')).to.equal(false);
     });
 
     it('preserves an existing instance ID', () => {
         const id = 'eOyryuWbTWPoeyiD4zXxmt/JJKSVLOS9';
+        const settingsDao = new SettingsDao();
         GM_setValue('#id', id);
         expect(settingsDao.getInstanceID()).to.equal(id);
     });
@@ -71,8 +115,9 @@ describe('Popup Blocker storage', () => {
         const { send } = XMLHttpRequest.prototype;
         XMLHttpRequest.prototype.send = () => {};
         try {
+            const settingsDao = new SettingsDao();
             [undefined, 'location', 'A'.repeat(31), { id: 'invalid' }].forEach((invalid) => {
-                GM_setValue('#id', invalid);
+                GM_setValue(StorageKey.InstanceId, invalid);
                 const id = settingsDao.getInstanceID();
                 expect(id).to.be.a('string').and.not.equal(invalid);
                 expect(GM_getValue('#id')).to.equal(id);

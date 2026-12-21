@@ -9,7 +9,7 @@ const PAGE_SCRIPT_WRAPPER_NAME = 'popupBlocker';
 
 const enum PageScriptParam {
     Window = 'externalWindow',
-    BridgeKey = 'externalBridgeKey',
+    Api = 'externalApi',
 }
 
 const enum Target {

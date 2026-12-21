@@ -1,21 +1,3 @@
-/**
- * PopupBlocker wraps the page script with a function, in order to run itself in iframes.
- * We declare
- *  - the wrapper function (popupBlocker),
- *  - the function's arguments, which are used as a global variable throughout
- *    the page script.
- *
- * @param window global object the page script runs against
- * @param CONTENT_SCRIPT_KEY It is used for communication between a userscript and
- * page script injected by the userscript.
- * @returns whatever the wrapped page script returns
- */
-declare function popupBlocker(window, CONTENT_SCRIPT_KEY?:string):any;
-/**
- * `window[CONTENT_SCRIPT_KEY]` will be contentApiFacade created by content script and
- * passed to page script.
- */
-declare const CONTENT_SCRIPT_KEY:string;
 declare function InstallTrigger();
 
 // Non-standard DOM apis that are not understood by either Typescript or

@@ -15,7 +15,9 @@ import { installDispatchMouseEventMessageTransferrer } from './events/examine-ta
 import InterContextMessageHub from './messaging/InterContextMessageHub';
 import { adguard } from './page-script-namespace';
 
-export function main(externalWindow: Window, globalKey:string) {
+export function main(externalWindow: Window, instanceID: string) {
+    // A valid Base64 ID may also be the name of a built-in window property.
+    const globalKey = `#adguard-pb:${instanceID}`;
     // eslint-disable-next-line no-prototype-builtins
     if (externalWindow.hasOwnProperty(globalKey)) {
         // eslint-disable-next-line no-param-reassign

@@ -1,42 +1,29 @@
 import { getRandomStr, isInstanceId } from '../shared/random';
-import { optionsApi, OptionName } from './Option';
-import { StorageKey } from './storage-key';
+import { createOptions } from './Option';
+import { OptionName, StorageKey } from './storage-key';
 
 export interface ISettingsDao {
-    /**
-     * Adds domain to a specified list
-     */
-    setListItem(listName: OptionName, domain: string, cb?: func): void
+    /** Returns true only when a new hostname was saved. */
+    setListItem(listName: OptionName, domain: string): boolean
 
-    /**
-     * Retrieves instance id from storage
-     */
+    /** Reuses a valid stored ID or generates and saves one if missing or malformed. */
     getInstanceID(): string
 
-    /**
-     * Checks if given string is a member of specified list
-     * @param listName
-     * @param value arbitrary string value
-     */
-    isMemberOf(listName: string, value: string): boolean
+    isMemberOf(listName: OptionName, value: string): boolean
 }
-/**
- * Manages options change and consuming
- */
-class SettingsDao implements ISettingsDao {
-    private allowed = optionsApi[OptionName.Allowed];
 
-    private silenced = optionsApi[OptionName.Silenced];
+export class SettingsDao implements ISettingsDao {
+    private readonly options = createOptions();
 
-    setListItem(listName: OptionName, domain: string, cb?: func) {
-        this[listName].addItem(domain);
-        this.flushPageCache();
-        if (typeof cb === 'function') {
-            cb();
+    setListItem(listName: OptionName, domain: string): boolean {
+        if (!this.options[listName].addItem(domain)) {
+            return false;
         }
+        this.flushPageCache();
+        return true;
     }
 
-    isMemberOf = (listName: OptionName, value: string) => this[listName].isMember(value);
+    isMemberOf = (listName: OptionName, value: string) => this.options[listName].isMember(value);
 
     getInstanceID(): string {
         const stored = GM_getValue(StorageKey.InstanceId);
@@ -65,5 +52,3 @@ class SettingsDao implements ISettingsDao {
         xhr.send();
     }
 }
-
-export const settingsDao = new SettingsDao();

@@ -1,10 +1,8 @@
 import { isValidHost } from '../../../shared/host';
 import { translator } from '../../../i18n/translator';
 
-const VALID_DOMAIN_REGEX = /^((?=[a-z0-9-]{1,63}\.)(xn--)?[a-z0-9]+(-[a-z0-9]+)*\.)+[a-z]{2,63}(?::[\d]{0,5})?$/;
-
-// Checks if given input is a valid domain
-export const isValidDomain = (domain: string): boolean => isValidHost(domain) && VALID_DOMAIN_REGEX.test(domain);
+// Manual entries must also have a domain suffix, unlike local hosts saved from notifications.
+export const isValidDomain = (domain: string): boolean => isValidHost(domain) && /^.+\.[a-z]{2,63}\.?$/.test(domain);
 
 export const getOwnScriptManagerName = (manager: string) => {
     const isAdGuard = manager === 'AdGuard';

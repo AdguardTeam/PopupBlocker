@@ -252,7 +252,9 @@ Storage, Theme, and Shared but not on DOM wrappers or Proxy.
   `src/shared/protected-api.ts` (e.g., `call`, `apply`, native
   constructors) instead of directly referencing `Function.prototype
   .call` etc., because page scripts may override them.
-- **GM storage**: Grant access only to the keys used by the userscript.
+- **GM storage**: Generate `@adguard-property` declarations from the
+  storage keys used by the userscript. Keep `@grant` values compatible
+  with Tampermonkey.
   Validate stored settings before use and check values supplied by the
   options page before saving them.
 - **No `any` in UI code**: The pages ESLint config

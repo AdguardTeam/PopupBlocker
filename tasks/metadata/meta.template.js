@@ -13,10 +13,7 @@
 // @match https://*/*
 // @grant GM_getValue
 // @grant GM_setValue
-// @grant property:allowed
-// @grant property:silenced
-// @grant property:theme
-// @grant property:#id
+// [USERSCRIPT_PROPERTIES]
 // @grant GM_getResourceURL
 // @grant unsafeWindow
 // [USERSCRIPT_ICON]

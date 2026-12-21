@@ -22,15 +22,9 @@ const enum AppState {
     Installed,
 }
 
-const enum OptionName {
-    Allowed = 'allowed',
-    Silenced = 'silenced',
-}
-
 export {
     ResourceUrl,
     ScriptManagerUrl,
     InstallSource,
     AppState,
-    OptionName,
 };

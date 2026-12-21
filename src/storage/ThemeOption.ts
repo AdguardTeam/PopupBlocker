@@ -9,8 +9,7 @@ export interface ThemeOptionInterface {
 /**
  * Represents the userscript's theme option.
  *
- * Unlike {@link Option} this holds a single scalar rather than a list, and an empty value
- * is meaningful: it means "follow the operating system".
+ * An empty value follows the operating system theme.
  */
 class ThemeOption implements ThemeOptionInterface {
     /**

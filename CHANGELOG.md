@@ -22,14 +22,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Removed
 
 - Removed automatic migration of settings from storage formats v1 and v2.
-  Current settings are preserved.
+  Valid v3 settings are preserved. Invalid list entries, including
+  addresses with ports, are discarded the next time the list is saved.
+  Invalid instance IDs are regenerated.
 
 ### Fixed
 
 ### Security
 
-- Limited Popup Blocker to four storage keys in AdGuard and added
-  validation for saved settings.
+- Restricted Popup Blocker storage reads and writes to four keys in
+  AdGuard versions that support `@adguard-property`. Validated saved
+  settings and restricted access to the options page API.
 
 ## [2.5.119-beta.1] - 2026-09-25
 

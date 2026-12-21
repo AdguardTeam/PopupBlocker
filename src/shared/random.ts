@@ -1,15 +1,27 @@
 const crypto = window.crypto || window.msCrypto;
 
+const RANDOM_BYTES = 24;
+const COUNTER_MODULUS = 1e9;
+
 export const getRandomStr = crypto ? () => {
-    const buffer = new Uint8Array(24);
+    const buffer = new Uint8Array(RANDOM_BYTES);
     crypto.getRandomValues(buffer);
     return window.btoa(String.fromCharCode.apply(null, buffer));
 } : (() => {
-    let counter = Date.now() % 1e9;
+    let counter = Date.now() % COUNTER_MODULUS;
     // eslint-disable-next-line no-plusplus
-    return () => `${Math.floor(Math.random() * 1000000000)}${counter++}`;
+    return () => `${Math.floor(Math.random() * COUNTER_MODULUS)}${counter++}`;
 })();
 
-// The instance ID becomes a window property name. Accept only the format produced by this generator.
+// 24 bytes encode to 32 Base64 characters. The fallback joins two decimal numbers.
+const BASE64_ID = /^[A-Za-z0-9+/]{32}$/;
+const DECIMAL_ID = /^\d{2,19}$/;
+
+/**
+ * Recognizes IDs from both generators so a change in crypto availability preserves the ID.
+ *
+ * @param value Stored instance ID.
+ * @returns Whether the ID has a supported format.
+ */
 export const isInstanceId = (value: unknown): value is string => typeof value === 'string'
-    && (crypto ? /^[A-Za-z0-9+/]{32}$/.test(value) : /^\d{2,19}$/.test(value));
+    && (BASE64_ID.test(value) || DECIMAL_ID.test(value));

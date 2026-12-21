@@ -4,7 +4,7 @@ import { OPTIONS_PAGE_URL, OPTIONS_PAGE_URL_ALIAS } from '../../src/shared/const
 const { expect } = chai;
 
 const createMockWindow = (href: string) => ({
-    location: { href },
+    location: new URL(href),
 }) as unknown as Window & typeof globalThis;
 
 describe('isOptionsPage', () => {
@@ -33,6 +33,17 @@ describe('isOptionsPage', () => {
     it('matches 127.0.0.1 options page URL', () => {
         const win = createMockWindow('http://127.0.0.1:3000/path/options.html');
         expect(isOptionsPage(win)).to.equal(true);
+    });
+
+    it('rejects lookalike URLs and unrelated local paths', () => {
+        [
+            'https://example.org/?x=localhost:/options.html',
+            'https://example.org/http://127.0.0.1/options.html',
+            'https://localhost.example.org/options.html',
+            'http://127.0.0.1/options.html.bak',
+            'http://localhost/?path=/options.html',
+            'ftp://localhost/options.html',
+        ].forEach((url) => expect(isOptionsPage(createMockWindow(url)), url).to.equal(false));
     });
 
     it('does not match unrelated URLs', () => {

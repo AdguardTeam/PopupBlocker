@@ -79,15 +79,9 @@ export const createBuildTxt = async (buildPath: string): Promise<void> => {
 };
 
 export const makePageScriptBundle = async (rawBundle: string): Promise<void> => {
-    /**
-     * Wrapper will connect main with userscript's api through the bridge key
-     * at build time
-     * @param externalContext global context
-     * @param externalBridgeKey prop under which to hide script api
-     */
     const code = `export function ${PAGE_SCRIPT_WRAPPER_NAME}(
         ${PageScriptParam.Window},
-        ${PageScriptParam.BridgeKey},
+        ${PageScriptParam.Api},
     ) {
         ${rawBundle}
     }`;
