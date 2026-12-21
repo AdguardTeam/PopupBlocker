@@ -78,7 +78,7 @@ that lets users manage allowlisted and silenced domains.
 │   ├── timeline/               # Heuristic timeline engine
 │   ├── observers/              # DOM mutation and overlay observers
 │   ├── messaging/              # Cross-frame message hub
-│   ├── storage/                # Settings DAO and GM API wrapper
+│   ├── storage/                # Settings DAO and GM storage options
 │   ├── pages/                  # Options and notification pages (Preact)
 │   │   ├── common/             # Shared icon components, styles, and constants
 │   │   ├── notifications/      # Alert and toast notification components
@@ -99,7 +99,7 @@ that lets users manage allowlisted and silenced domains.
     ├── events/                 # Event verification tests
     ├── locales/                # Locale catalog consistency tests
     ├── pages/                  # Page component and hook tests
-    ├── storage/                # Storage migration tests
+    ├── storage/                # Settings validation tests
     ├── theme/                  # Theme helper and mirror tests
     ├── timeline/               # Timeline heuristic tests
     ├── shared/                 # Shared utility tests
@@ -252,6 +252,9 @@ Storage, Theme, and Shared but not on DOM wrappers or Proxy.
   `src/shared/protected-api.ts` (e.g., `call`, `apply`, native
   constructors) instead of directly referencing `Function.prototype
   .call` etc., because page scripts may override them.
+- **GM storage**: Grant access only to the keys used by the userscript.
+  Validate stored settings before use and check values supplied by the
+  options page before saving them.
 - **No `any` in UI code**: The pages ESLint config
   (`src/pages/.eslintrc.js`) warns on explicit `any`. In the
   core codebase, `any` is allowed but should be avoided where
@@ -264,7 +267,7 @@ Storage, Theme, and Shared but not on DOM wrappers or Proxy.
   execution steps.
 - **Coverage**: No automated coverage gate; strive to test all
   heuristic logic (event verification, timeline checks) and
-  storage migration paths
+  storage validation and persistence
 - **What to mock**: GM API methods, `window.event`, browser APIs
   that are unavailable in test context
 - **Event assertions**: Identify awaited browser events by their source,

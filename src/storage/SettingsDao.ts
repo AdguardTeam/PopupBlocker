@@ -1,7 +1,5 @@
-import { getRandomStr } from '../shared/random';
+import { getRandomStr, isInstanceId } from '../shared/random';
 import { optionsApi, OptionName } from './Option';
-import { migrator } from './migrator';
-import { gmWrapper } from './GMWrapper';
 import { StorageKey } from './storage-key';
 
 export interface ISettingsDao {
@@ -30,10 +28,6 @@ class SettingsDao implements ISettingsDao {
 
     private silenced = optionsApi[OptionName.Silenced];
 
-    public migrateDataIfNeeded() {
-        migrator.migrateDataIfNeeded();
-    }
-
     setListItem(listName: OptionName, domain: string, cb?: func) {
         this[listName].addItem(domain);
         this.flushPageCache();
@@ -45,13 +39,15 @@ class SettingsDao implements ISettingsDao {
     isMemberOf = (listName: OptionName, value: string) => this[listName].isMember(value);
 
     getInstanceID(): string {
-        let instanceID = gmWrapper.getValue(StorageKey.InstanceId);
-        if (typeof instanceID === 'undefined') {
-            instanceID = getRandomStr();
-            gmWrapper.setValue(StorageKey.InstanceId, instanceID);
-            this.flushPageCache();
+        const stored = GM_getValue(StorageKey.InstanceId);
+        if (isInstanceId(stored)) {
+            return stored;
         }
-        return instanceID as string;
+
+        const instanceID = getRandomStr();
+        GM_setValue(StorageKey.InstanceId, instanceID);
+        this.flushPageCache();
+        return instanceID;
     }
 
     /**

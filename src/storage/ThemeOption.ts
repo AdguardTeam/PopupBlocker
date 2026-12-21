@@ -1,4 +1,3 @@
-import { gmWrapper } from './GMWrapper';
 import { StorageKey } from './storage-key';
 import { parseTheme, Theme } from '../theme';
 
@@ -19,7 +18,7 @@ class ThemeOption implements ThemeOptionInterface {
      *
      * @returns The stored theme, or null when the user follows the operating system.
      */
-    getStored = (): Theme | null => parseTheme(gmWrapper.getValue<string>(StorageKey.Theme, ''));
+    getStored = (): Theme | null => parseTheme(GM_getValue(StorageKey.Theme));
 
     /**
      * Stores an explicit theme choice.
@@ -27,7 +26,9 @@ class ThemeOption implements ThemeOptionInterface {
      * @param theme Theme to persist.
      */
     setStored = (theme: Theme): void => {
-        gmWrapper.setValue(StorageKey.Theme, theme);
+        if (parseTheme(theme) !== null) {
+            GM_setValue(StorageKey.Theme, theme);
+        }
     };
 }
 

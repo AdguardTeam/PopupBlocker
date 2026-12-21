@@ -1,4 +1,4 @@
-import { gmWrapper } from './GMWrapper';
+import { isValidHost } from '../shared/host';
 
 export const enum OptionName {
     Allowed = 'allowed',
@@ -23,25 +23,21 @@ export type OptionList = OptionItem[];
 export class Option implements OptionInterface {
     private list: OptionList;
 
-    private name: OptionName;
+    private readonly name: OptionName;
 
-    /**
-     * Updates self, used at init, storage migration and manual storage input
-     */
     updateList = () => {
-        const listStringified = gmWrapper.getValue<string>(this.name, '');
-        this.list = listStringified ? listStringified.split(',') : [];
+        const stored = GM_getValue(this.name);
+        this.list = typeof stored === 'string' && stored ? stored.split(',').filter(isValidHost) : [];
     };
 
     constructor(name: OptionName) {
         this.name = name;
         this.updateList();
-        gmWrapper.addValueChangeListener(this.name, this.updateList);
     }
 
-    private pushSelfToStorage = () => gmWrapper.setValue(this.name, this.list.join(','));
+    private pushSelfToStorage = () => GM_setValue(this.name, this.list.join(','));
 
-    getList = (): OptionList => this.list;
+    getList = (): OptionList => this.list.slice();
 
     /**
      * Checks if given string is already stored
@@ -55,7 +51,7 @@ export class Option implements OptionInterface {
      * @param item arbitrary string
      */
     addItem = (item: string) => {
-        if (this.isMember(item)) {
+        if (!isValidHost(item) || this.isMember(item)) {
             return;
         }
         this.list.push(item);

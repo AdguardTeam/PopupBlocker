@@ -21,9 +21,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
+- Removed automatic migration of settings from storage formats v1 and v2.
+  Current settings are preserved.
+
 ### Fixed
 
 ### Security
+
+- Limited Popup Blocker to four storage keys in AdGuard and added
+  validation for saved settings.
 
 ## [2.5.119-beta.1] - 2026-09-25
 

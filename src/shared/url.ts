@@ -46,7 +46,7 @@ export const createLocation = (href:string):URL => {
 /**
  * Parses a url and returns 3 strings.
  * The first string is a `displayUrl`, which will be used to show as
- * a shortened url. The second string is a `canonicalUrl`, which is used to match against allowlist data in gmWrapper.
+ * a shortened url. The second string is a `canonicalUrl`, which is used to match against the allowlist.
  * The third string is a full absolute url.
  *
  * @param href value passed as a url
