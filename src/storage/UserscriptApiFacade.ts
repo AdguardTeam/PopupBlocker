@@ -2,6 +2,11 @@ import { AlertControllerInterface } from '../ui/alert/AlertControllerInterface';
 import { ISettingsDao } from './SettingsDao';
 import { OptionName } from './storage-key';
 
+/**
+ * API exposed by the userscript to the page script.
+ * Provides access to allowlist and notification preferences,
+ * popup alerts and the userscript instance ID.
+ */
 export interface UserscriptApiFacadeInterface {
     originIsAllowed(origin?: string): boolean
     originIsSilenced(): boolean
