@@ -10,12 +10,17 @@ import { isInstanceId } from '../../src/shared/random';
 const { expect } = chai;
 
 describe('Popup Blocker storage', () => {
+    const longestLabel = 'a'.repeat(63);
+    const longestHost = [longestLabel, longestLabel, longestLabel, 'b'.repeat(61)].join('.');
     const hosts = [
         'example.org', 'xn--bcher-kva.de', 'localhost', '127.0.0.1', '[::1]', '[2001:db8::1]',
+        longestHost, `${longestHost}.`,
         'sub_domain.example.com', 'my_app', 'example.org.', '-bad.com', 'a..b', `${'a'.repeat(64)}.org`,
     ];
     const invalidHosts = [
         '', 'bad host', 'https://a.org', 'a.org:', 'a.org:65535', 'a.org:65536', '300.0.0.1',
+        `${longestHost}a`, `${longestHost}a.`, `${'a'.repeat(10000)}.org`,
+        'a"b.test', "a'b.test", 'foo!bar.org', 'a+b.org', 'a;b.org', 'a{b}.org', '*.test',
         '[:::]', '[::1]:80', 'EXAMPLE.ORG', 'a.org/path', 'a.org?query', 'a.org#hash', 'user@host',
     ];
 
@@ -28,11 +33,14 @@ describe('Popup Blocker storage', () => {
         [...invalidHosts, 'a,b', null, 42].forEach((host) => expect(isValidHost(host), String(host)).to.equal(false));
     });
 
-    it('requires a domain suffix for manual entries', () => {
-        ['example.org', 'my_site.example.org', 'example.org.'].forEach((domain) => {
+    it('checks label boundaries and the domain suffix for manual entries', () => {
+        ['example.org', 'my_site.example.org', 'example.org.', longestHost, `${longestHost}.`].forEach((domain) => {
             expect(isValidDomain(domain), domain).to.equal(true);
         });
-        [...invalidHosts, 'localhost', '127.0.0.1', '[::1]', 'a.b'].forEach((domain) => {
+        [
+            ...invalidHosts, 'localhost', '127.0.0.1', '[::1]', 'a.b', '..com', 'a..b.com',
+            '-bad.com', 'bad-.com', `${longestLabel}a.org`, `example.${longestLabel}a`,
+        ].forEach((domain) => {
             expect(isValidDomain(domain), domain).to.equal(false);
         });
     });
@@ -61,6 +69,37 @@ describe('Popup Blocker storage', () => {
             option.addItem('example.org');
             expect(GM_getValue(key)).to.equal('example.org');
         });
+    });
+
+    it('uses the original browser methods when saving and matching hosts after page initialization', () => {
+        const option = createOption(OptionName.Allowed);
+        let matched: boolean;
+        let unknown: boolean;
+        const { includes, join } = Array.prototype;
+        const hostname = Object.getOwnPropertyDescriptor(URL.prototype, 'hostname');
+        const unavailable = (): never => {
+            throw new Error('Page method called');
+        };
+
+        // Simulate page changes only during the synchronous storage calls.
+        /* eslint-disable no-extend-native */
+        try {
+            Array.prototype.includes = unavailable;
+            Array.prototype.join = unavailable;
+            Object.defineProperty(URL.prototype, 'hostname', { get: unavailable });
+            option.addItem('example.org');
+            option.addItem('example.org:8080');
+            matched = option.isMember('example.org');
+            unknown = option.isMember('other.org');
+        } finally {
+            Array.prototype.includes = includes;
+            Array.prototype.join = join;
+            Object.defineProperty(URL.prototype, 'hostname', hostname);
+        }
+        /* eslint-enable no-extend-native */
+        expect(matched).to.equal(true);
+        expect(unknown).to.equal(false);
+        expect(GM_getValue('allowed')).to.equal('example.org');
     });
 
     it('does not persist invalid entries from the options page', () => {

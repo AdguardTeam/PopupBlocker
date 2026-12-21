@@ -1,3 +1,5 @@
+import { execRegExp } from './protected-api';
+
 const crypto = window.crypto || window.msCrypto;
 
 const RANDOM_BYTES = 24;
@@ -24,4 +26,4 @@ const DECIMAL_ID = /^\d{2,19}$/;
  * @returns Whether the ID has a supported format.
  */
 export const isInstanceId = (value: unknown): value is string => typeof value === 'string'
-    && (BASE64_ID.test(value) || DECIMAL_ID.test(value));
+    && (!!execRegExp(BASE64_ID, value) || !!execRegExp(DECIMAL_ID, value));

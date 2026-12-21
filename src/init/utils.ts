@@ -1,3 +1,4 @@
+import { arrayIncludes } from '../shared/protected-api';
 import { createOptions } from '../storage/Option';
 import { themeOption } from '../storage/ThemeOption';
 import {
@@ -31,7 +32,7 @@ export function isOptionsPage(context: Window & typeof globalThis): boolean {
     const {
         href, protocol, hostname, pathname,
     } = context.location;
-    if ([OPTIONS_PAGE_URL, OPTIONS_PAGE_URL_ALIAS, OPTIONS_PAGE_URL_ROOT].includes(href)) {
+    if (arrayIncludes([OPTIONS_PAGE_URL, OPTIONS_PAGE_URL_ALIAS, OPTIONS_PAGE_URL_ROOT], href)) {
         return true;
     }
 
