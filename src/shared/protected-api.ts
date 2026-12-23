@@ -13,6 +13,19 @@ export const functionCall = Function.prototype.call;
 export const functionBind = Function.prototype.bind;
 export const functionToString = Function.prototype.toString;
 export const regexpExec = RegExp.prototype.exec;
+
+// Storage operations can run long after page scripts have replaced native methods.
+export const execRegExp: (pattern: RegExp, input: string) => RegExpExecArray | null = functionCall.bind(regexpExec);
+export const URLCtor = window.URL;
+const hostnameGetter = URLCtor && getOwnPropertyDescriptor(URLCtor.prototype, 'hostname')?.get;
+export const getUrlHostname: (url: URL) => string = functionCall.bind(hostnameGetter);
+export const stringSplit: (value: string, separator: string) => string[] = functionCall.bind(String.prototype.split);
+export const arrayIncludes: <T>(list: T[], value: T) => boolean = functionCall.bind(Array.prototype.includes);
+export const arrayPush: <T>(list: T[], value: T) => number = functionCall.bind(Array.prototype.push);
+export const arraySlice: <T>(list: T[]) => T[] = functionCall.bind(Array.prototype.slice);
+export const arrayJoin: (list: string[], separator: string) => string = functionCall.bind(Array.prototype.join);
+export const arrayFilter: <T>(list: T[], keep: (item: T) => boolean) => T[] = functionCall.bind(Array.prototype.filter);
+
 export const ProxyCtor = window.Proxy;
 // Conditional export workaround for tsickle
 export const reflectNamespace:{

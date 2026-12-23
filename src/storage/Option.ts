@@ -1,87 +1,79 @@
-import { gmWrapper } from './GMWrapper';
-
-export const enum OptionName {
-    Allowed = 'allowed',
-    Silenced = 'silenced',
-}
-
-export interface OptionInterface {
-    getList(): OptionList
-    updateList(): void
-    addItem(domain: string): void
-    removeItem(domain: string): void
-    isMember(domain: string): boolean
-}
+import { isValidHost } from '../shared/host';
+import {
+    arrayFilter,
+    arrayIncludes,
+    arrayJoin,
+    arrayPush,
+    arraySlice,
+    stringSplit,
+} from '../shared/protected-api';
+import { OptionName } from './storage-key';
 
 export type OptionItem = string;
 
 export type OptionList = OptionItem[];
 
-/**
- * Represents single userscript option
- */
-export class Option implements OptionInterface {
-    private list: OptionList;
-
-    private name: OptionName;
+export interface OptionInterface {
+    getList(): OptionList
 
     /**
-     * Updates self, used at init, storage migration and manual storage input
+     * Saves a new hostname and returns false for invalid or duplicate entries.
      */
-    updateList = () => {
-        const listStringified = gmWrapper.getValue<string>(this.name, '');
-        this.list = listStringified ? listStringified.split(',') : [];
-    };
-
-    constructor(name: OptionName) {
-        this.name = name;
-        this.updateList();
-        gmWrapper.addValueChangeListener(this.name, this.updateList);
-    }
-
-    private pushSelfToStorage = () => gmWrapper.setValue(this.name, this.list.join(','));
-
-    getList = (): OptionList => this.list;
+    addItem(hostname: string): boolean
 
     /**
-     * Checks if given string is already stored
-     * @param value arbitrary string value
-     * @returns true if the value is in the list
-     */
-    isMember = (value: string): boolean => this.list.includes(value);
-
-    /**
-     * Pushes item to script storage and saves it to own list
-     * @param item arbitrary string
-     */
-    addItem = (item: string) => {
-        if (this.isMember(item)) {
-            return;
-        }
-        this.list.push(item);
-        this.pushSelfToStorage();
-    };
-
-    /**
-     * Removes items from script storage and own list
+     * Removes a saved hostname from the list and storage.
      *
-     * @param item arbitrary string
+     * @param hostname Hostname to remove.
      */
-    removeItem = (item: string) => {
-        if (!this.isMember(item)) {
-            return;
-        }
-        this.list = this.list.filter((domain) => domain !== item);
-        this.pushSelfToStorage();
-    };
+    removeItem(hostname: string): void
+
+    /**
+     * Checks whether this list contains the exact hostname.
+     *
+     * @param hostname Hostname of the current site or popup destination.
+     * @returns Whether the hostname is listed.
+     */
+    isMember(hostname: string): boolean
 }
 
-export const optionsApi = {
-    [OptionName.Allowed]: new Option(OptionName.Allowed),
-    [OptionName.Silenced]: new Option(OptionName.Silenced),
+/**
+ * Keep the storage key and list private even when the options page receives the API.
+ *
+ * @param name List to load from GM storage.
+ * @returns Operations on this document's copy of the list.
+ */
+export const createOption = (name: OptionName): OptionInterface => {
+    const stored = GM_getValue(name);
+    let list = typeof stored === 'string' && stored
+        ? arrayFilter<string>(stringSplit(stored, ','), isValidHost)
+        : [];
+    const save = () => GM_setValue(name, arrayJoin(list, ','));
+    const isMember = (hostname: string) => arrayIncludes(list, hostname);
+
+    return {
+        getList: () => arraySlice(list),
+        isMember,
+        addItem(hostname) {
+            if (!isValidHost(hostname) || isMember(hostname)) {
+                return false;
+            }
+            arrayPush(list, hostname);
+            save();
+            return true;
+        },
+        removeItem(hostname) {
+            if (isMember(hostname)) {
+                list = arrayFilter(list, (item) => item !== hostname);
+                save();
+            }
+        },
+    };
 };
 
-/**
- * Shape of the options api, as consumed by the options page
- */
-export type OptionsApi = typeof optionsApi;
+export const createOptions = () => ({
+    [OptionName.Allowed]: createOption(OptionName.Allowed),
+    [OptionName.Silenced]: createOption(OptionName.Silenced),
+});
+
+export type OptionsApi = ReturnType<typeof createOptions>;

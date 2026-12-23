@@ -1,7 +1,7 @@
 import React from 'preact';
 import { SettingBlock } from './SettingBlock';
 import { translator } from '../../../../i18n';
-import { OptionName } from '../../constants';
+import { OptionName } from '../../../../storage/storage-key';
 import { OPTIONS_API_PROP } from '../../../../shared/constants';
 
 export const Options: React.FunctionalComponent = () => {

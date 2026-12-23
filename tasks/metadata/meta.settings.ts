@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import { OptionName, StorageKey } from '../../src/storage/storage-key';
 import { exclusions } from '../../exclusions';
 import { TINY_SHIELD_EXCLUSIONS_FILE_PATH } from '../updateTinyShieldWebsites';
 import type { HeadersDataContainer } from './metadata';
@@ -74,6 +75,10 @@ const metaSettings: MetaSettingsInterface = {
         USERSCRIPT_ICON: {
             headerName: 'icon',
             headerValue: iconBase64,
+        },
+        USERSCRIPT_PROPERTIES: {
+            headerName: 'adguard-property',
+            headerValue: [OptionName.Allowed, OptionName.Silenced, StorageKey.Theme, StorageKey.InstanceId],
         },
         USERSCRIPT_RESOURCES: {
             headerName: 'resource',

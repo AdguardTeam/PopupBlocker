@@ -3,7 +3,7 @@ import ToastController from '../toast/ToastController';
 import { AlertView, AlertViewInterface } from './AlertView';
 import { AlertControllerInterface } from './AlertControllerInterface';
 import { translator } from '../../i18n';
-import { OptionName } from '../../storage/Option';
+import { OptionName } from '../../storage/storage-key';
 import { themeOption } from '../../storage/ThemeOption';
 import { Theme } from '../../theme';
 import {
@@ -72,7 +72,6 @@ export class AlertController implements AlertControllerInterface {
         this.$expand = functionBind.call(this.$expand, this);
         this.$collapse = functionBind.call(this.$collapse, this);
         this.$destroy = functionBind.call(this.$destroy, this);
-        this.notifyAboutSavedSettings = functionBind.call(this.notifyAboutSavedSettings, this);
 
         this.toastController = new ToastController(AlertController.TOAST_DURATION);
     }
@@ -212,18 +211,10 @@ export class AlertController implements AlertControllerInterface {
         const selectedValue = item.getAttribute('data-value');
         switch (selectedValue) {
             case '1':
-                this.settingsDao.setListItem(
-                    OptionName.Allowed,
-                    this.renderedAlertData.origDomain,
-                    this.notifyAboutSavedSettings,
-                );
+                this.saveListItem(OptionName.Allowed);
                 break;
             case '2':
-                this.settingsDao.setListItem(
-                    OptionName.Silenced,
-                    this.renderedAlertData.origDomain,
-                    this.notifyAboutSavedSettings,
-                );
+                this.saveListItem(OptionName.Silenced);
                 break;
             case '3':
                 this.$openOptionsPage();
@@ -242,6 +233,13 @@ export class AlertController implements AlertControllerInterface {
         this.scheduleTransition();
     }
 
+    private saveListItem(list: OptionName): void {
+        if (this.settingsDao.setListItem(list, this.renderedAlertData.origDomain)) {
+            this.notifyAboutSavedSettings();
+        }
+        this.onOptionChangeOperationCompletion();
+    }
+
     private onOptionChangeOperationCompletion() {
         this.$destroy();
     }
@@ -249,9 +247,7 @@ export class AlertController implements AlertControllerInterface {
     /**
      * Reads the stored theme for a view that is about to be rendered.
      *
-     * The views do not touch storage themselves; this is read here, at render time rather
-     * than once at start-up, so that a choice made on the options page since the page
-     * loaded is picked up by the next notification.
+     * A userscript manager may cache GM values for the lifetime of this document.
      *
      * @returns the stored theme, or null to follow the OS
      */
@@ -264,6 +260,5 @@ export class AlertController implements AlertControllerInterface {
         if (toastController) {
             toastController.showNotification(translator.getMessage('settings_saved'), AlertController.readTheme());
         }
-        this.onOptionChangeOperationCompletion();
     }
 }

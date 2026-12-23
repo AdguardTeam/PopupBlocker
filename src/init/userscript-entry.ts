@@ -1,4 +1,4 @@
-import { csApiFacade, BRIDGE_KEY } from './api-facade-init';
+import { initApiFacade } from './api-facade-init';
 import {
     isOptionsPage,
     exposeStorage,
@@ -10,23 +10,20 @@ import { popupBlocker } from '../../tmp/page-script-bundle';
 const win = typeof unsafeWindow !== 'undefined' ? unsafeWindow.window : window;
 
 if (isOptionsPage(win)) {
-    /**
-     * Allow options page to manage script's storage
-     * by exposing script manager's API
-     */
     exposeStorage(win);
 } else {
-    (() => {
-        /**
-         * In Firefox, userscripts can't write properties of unsafeWindow, so we
-         * create a <script> tag to run the script in the page's context.
-         */
-        if (csApiFacade.envIsFirefoxBrowserExt) {
-            const popupBlockerStringified = `(${popupBlocker.toString()})(this, '${BRIDGE_KEY}')`;
-            appendScript(popupBlockerStringified);
-            return;
+    const api = initApiFacade();
+    if (typeof InstallTrigger !== 'undefined' && document.currentScript) {
+        // Firefox runs the injected script in a separate context. Keep the bridge
+        // available only during synchronous execution, even if CSP blocks the script.
+        const key = `__PB${Math.floor(Math.random() * 1e9)}__`;
+        win[key] = cloneInto(api, win, { cloneFunctions: true });
+        try {
+            appendScript(`(${popupBlocker.toString()})(this, this['${key}'])`);
+        } finally {
+            delete win[key];
         }
-
-        popupBlocker(win, BRIDGE_KEY);
-    })();
+    } else {
+        popupBlocker(win, api);
+    }
 }

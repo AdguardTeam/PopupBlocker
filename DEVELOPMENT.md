@@ -117,11 +117,11 @@ The build channel is controlled by the `NODE_ENV` environment
 variable. The Rollup config injects these compile-time flags
 based on the channel:
 
-| Flag       | `dev`   | `beta` / `release` | Purpose                      |
-| ---------- | ------- | ------------------ | ---------------------------- |
-| `DEBUG`    | `true`  | `false`            | Enable console logging       |
-| `RECORD`   | `true`  | `false`            | Enable timeline recording    |
-| `NO_PROXY` | `false` | `true`             | Disable extra proxy wrapping |
+| Flag       | `dev`   | `beta` / `release` | Purpose                                            |
+| ---------- | ------- | ------------------ | -------------------------------------------------- |
+| `DEBUG`    | `true`  | `false`            | Enable console logging and local options page URLs |
+| `RECORD`   | `true`  | `false`            | Enable timeline recording                          |
+| `NO_PROXY` | `false` | `true`             | Disable extra proxy wrapping                       |
 
 Beta and release builds are minified via Terser and have all
 debug code stripped.
@@ -183,10 +183,9 @@ See the [Contribution Instructions](./AGENTS.md#contribution-instructions) in
     cd build && npx serve .
     ```
 
-3. `isOptionsPage` in `src/init/utils.ts` already whitelists
-   `localhost:` and `http://127.0.0.1` addresses ending in
-   `/options.html`, so no source change is needed for those. For any
-   other address, add it there.
+3. Use a development userscript build. It allows HTTP and HTTPS on
+   `localhost` and `127.0.0.1` for paths ending in `/options.html`.
+   Beta and release builds expose settings only at the official options URLs.
 
 4. Ensure the userscript (e.g., installed in AdGuard) also
    references the same local address.

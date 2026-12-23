@@ -1,4 +1,5 @@
-import { optionsApi } from '../storage/Option';
+import { arrayIncludes } from '../shared/protected-api';
+import { createOptions } from '../storage/Option';
 import { themeOption } from '../storage/ThemeOption';
 import {
     OPTIONS_API_PROP,
@@ -28,31 +29,27 @@ export const appendScript = (text: string): void => {
  * @returns true if the page is the options page
  */
 export function isOptionsPage(context: Window & typeof globalThis): boolean {
-    const LOCAL_OPTIONS_URL_REGEX = /(localhost:|http:\/\/127\.0\.0\.1).*(\/options\.html)/;
+    const {
+        href, protocol, hostname, pathname,
+    } = context.location;
+    if (arrayIncludes([OPTIONS_PAGE_URL, OPTIONS_PAGE_URL_ALIAS, OPTIONS_PAGE_URL_ROOT], href)) {
+        return true;
+    }
 
-    const OPTIONS_PAGE_URLS = [
-        OPTIONS_PAGE_URL,
-        OPTIONS_PAGE_URL_ALIAS,
-        OPTIONS_PAGE_URL_ROOT,
-    ];
-
-    const { href } = context.location;
-    return OPTIONS_PAGE_URLS.some((url) => url === href)
-        // allow page debugging
-        || LOCAL_OPTIONS_URL_REGEX.test(href);
+    return DEBUG
+        && (protocol === 'http:' || protocol === 'https:')
+        && (hostname === 'localhost' || hostname === '127.0.0.1')
+        && pathname.endsWith('/options.html');
 }
 
 /**
  * Exposes options api on options page.
  *
- * The theme option is composed in here rather than inside `optionsApi` itself to keep
- * `Option.ts` and `ThemeOption.ts` free of a cyclic dependency through `storage-key.ts`.
- *
  * @param context global context
  */
 export function exposeStorage(context: Window & typeof globalThis) {
     context[OPTIONS_API_PROP] = {
-        ...optionsApi,
+        ...createOptions(),
         [THEME_OPTION_PROP]: themeOption,
     };
 }
