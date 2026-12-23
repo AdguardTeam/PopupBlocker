@@ -11,13 +11,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### Security
+
+## [2.5.120-beta.1] - 2026-12-23
+
+### Changed
+
 - Minimum supported Node.js version is now 22.23.5 (was 22), which fixes
   CVE-2026-111497. This is a breaking change for package consumers.
 - Minimum supported pnpm version is now 12.26.0 (was >=10.33.4 <11),
   which fixes CVE-2026-55698. This is a breaking change for package
   consumers.
-
-### Deprecated
 
 ### Removed
 
@@ -25,8 +35,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Valid v3 settings are preserved. Invalid list entries, including
   addresses with ports, are discarded the next time the list is saved.
   Invalid instance IDs are regenerated.
-
-### Fixed
 
 ### Security
 
@@ -237,7 +245,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [rollup]: https://rollupjs.org/
 [preact]: https://preactjs.com/
 
-[Unreleased]: https://github.com/AdguardTeam/PopupBlocker/compare/v2.5.119-beta.1...HEAD
+[Unreleased]: https://github.com/AdguardTeam/PopupBlocker/compare/v2.5.120-beta.1...HEAD
+[2.5.120-beta.1]: https://github.com/AdguardTeam/PopupBlocker/compare/v2.5.119-beta.1...v2.5.120-beta.1
 [2.5.119-beta.1]: https://github.com/AdguardTeam/PopupBlocker/compare/v2.5.118-beta.1...v2.5.119-beta.1
 [2.5.118-beta.1]: https://github.com/AdguardTeam/PopupBlocker/compare/v2.5.117...v2.5.118-beta.1
 [2.5.117]: https://github.com/AdguardTeam/PopupBlocker/compare/v2.5.117-beta.1...v2.5.117
